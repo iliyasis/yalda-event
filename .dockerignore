@@ -1,0 +1,4 @@
+.git
+# The development image installs PHP only. Source is bind-mounted by Compose.
+**
+!Dockerfile

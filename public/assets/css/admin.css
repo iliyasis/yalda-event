@@ -1,0 +1,25 @@
+.control .wrap{max-width:1200px}
+.control h1,.control h2{margin:6px 0 16px}
+.control .bar,.panel-tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.control .split{justify-content:space-between}
+.control .stats,.settings{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.stats article{padding:18px 22px;background:linear-gradient(130deg,#372438,#1e1b30);border-radius:18px;border:1px solid var(--line)}
+.stats strong{display:block;color:var(--gold-soft);font-size:2rem}
+.stats small,.progress-row small{color:var(--muted)}
+.panel-tabs{border-bottom:1px solid var(--line);margin-top:24px;gap:2px}
+.panel-tabs a{padding:10px 18px;color:var(--muted);border-bottom:3px solid transparent}
+.panel-tabs .selected{color:var(--gold);border-color:var(--gold)}
+.control .card{padding:clamp(14px,3vw,30px)}
+.control .settings{grid-template-columns:repeat(2,minmax(0,1fr));border:none;padding:0;align-items:center;min-width:0}
+.control input:not([type=hidden],[type=checkbox]),.control select{padding:11px 14px;min-width:0;max-width:100%;border-radius:12px;border:1px solid #ffffff26;color:white;background:#100e1c;color-scheme:dark}
+.settings input:not([type=checkbox]),.settings select{display:block;width:100%;margin-top:8px}
+.control button,.control .btn{font-size:.9rem;min-height:40px;padding:8px 14px}
+.control summary{color:var(--gold);cursor:pointer}
+.control details[open]{min-width:200px}
+.control .table form{margin:10px 0}
+.control .scroll{overflow:auto;margin-block:16px}
+.control td code{display:block;min-width:100px;max-width:260px;overflow-wrap:anywhere;white-space:pre-wrap}
+.control tr:hover{background:#ffffff06}
+.progress-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.progress-row progress,.progress-row div{width:100%;accent-color:var(--green)}
+@media(max-width:640px){.control .stats{grid-template-columns:1fr 1fr}.control .settings{grid-template-columns:1fr}.panel-tabs a{padding:8px}.stats article{padding:12px}.control .bar>*{max-width:100%}}

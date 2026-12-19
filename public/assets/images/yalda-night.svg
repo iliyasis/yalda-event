@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 390" fill="none">
+ <defs>
+  <linearGradient id="sky" x1="88" y1="20" x2="438" y2="370" gradientUnits="userSpaceOnUse"><stop stop-color="#56314E"/><stop offset="1" stop-color="#18172C"/></linearGradient>
+  <linearGradient id="fruit" x1="151" y1="144" x2="319" y2="335" gradientUnits="userSpaceOnUse"><stop stop-color="#F16A68"/><stop offset=".55" stop-color="#C12F4A"/><stop offset="1" stop-color="#731C43"/></linearGradient>
+  <linearGradient id="watermelon" x1="325" y1="250" x2="434" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE6A3"/><stop offset=".15" stop-color="#71B779"/><stop offset=".42" stop-color="#34865E"/><stop offset=".44" stop-color="#F35C69"/><stop offset="1" stop-color="#C6304B"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#F4C970" stop-opacity=".28"/><stop offset="1" stop-color="#F4C970" stop-opacity="0"/></radialGradient>
+  <filter id="shadow" x="85" y="95" width="291" height="304" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="17"/></filter>
+ </defs>
+ <circle cx="267" cy="197" r="189" fill="url(#glow)"/>
+ <circle cx="400" cy="82" r="40" fill="#F6D98A"/>
+ <circle cx="417" cy="67" r="39" fill="url(#sky)"/>
+ <path d="M75 310 176 195l58 65 67-84 142 134v80H75v-80Z" fill="#252641"/>
+ <path d="m75 328 118-99 54 62 70-68 126 105v52H75v-52Z" fill="#191A30"/>
+ <path d="M115 310c0-64 49-116 110-116s110 52 110 116v37H115v-37Z" fill="url(#fruit)"/>
+ <path d="m191 202 8-24 13 14 15-24 15 24 16-14 8 24" fill="#548C60"/>
+ <path d="M206 213c17 10 38 10 55 0" stroke="#E99171" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+ <g fill="#FFE5A3"><ellipse cx="176" cy="272" rx="6" ry="10"/><ellipse cx="211" cy="249" rx="6" ry="10"/><ellipse cx="251" cy="263" rx="6" ry="10"/><ellipse cx="286" cy="285" rx="6" ry="10"/><ellipse cx="197" cy="306" rx="6" ry="10"/><ellipse cx="245" cy="317" rx="6" ry="10"/><ellipse cx="278" cy="324" rx="6" ry="10"/></g>
+ <path d="M324 282c33-37 84-37 117 0l-58 66-59-66Z" fill="url(#watermelon)"/>
+ <path d="m343 285 39 45 39-45" stroke="#FFE8B1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <g fill="#521A35"><ellipse cx="368" cy="292" rx="3" ry="6" transform="rotate(-32 368 292)"/><ellipse cx="389" cy="305" rx="3" ry="6" transform="rotate(18 389 305)"/><ellipse cx="377" cy="321" rx="3" ry="6"/></g>
+ <g fill="#F7D890"><path d="m103 107 4 11 11 4-11 4-4 11-4-11-11-4 11-4 4-11ZM329 119l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8ZM92 203l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z"/></g>
+ <circle cx="335" cy="86" r="4" fill="#FFF2C8"/><circle cx="123" cy="155" r="3" fill="#FFF2C8"/><circle cx="362" cy="182" r="3" fill="#FFF2C8"/>
+</svg>

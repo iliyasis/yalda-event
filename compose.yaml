@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: yalda
+      MYSQL_USER: yalda
+      MYSQL_PASSWORD: "${YALDA_MYSQL_PASSWORD:?Set YALDA_MYSQL_PASSWORD in .env}"
+      MYSQL_ROOT_PASSWORD: "${YALDA_MYSQL_ROOT_PASSWORD:?Set YALDA_MYSQL_ROOT_PASSWORD in .env}"
+    volumes:
+      - yalda_db:/var/lib/mysql
+      - ./database:/seed:ro
+      - ./database/init.sh:/docker-entrypoint-initdb.d/001-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_ROOT_PASSWORD}\" mysqladmin ping -h 127.0.0.1 -uroot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  phpmyadmin:
+    image: phpmyadmin:5-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PMA_HOST: db
+      PMA_PORT: "3306"
+    ports:
+      - "127.0.0.1:18081:80"
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      YALDA_DB_DSN: "mysql:host=db;dbname=yalda;charset=utf8mb4"
+      YALDA_DB_USER: yalda
+      YALDA_DB_PASSWORD: "${YALDA_MYSQL_PASSWORD:?Set YALDA_MYSQL_PASSWORD in .env}"
+      YALDA_APP_KEY: "${YALDA_APP_KEY:?Set YALDA_APP_KEY in .env}"
+      YALDA_ANSWER_PEPPER: "${YALDA_ANSWER_PEPPER:?Set YALDA_ANSWER_PEPPER in .env}"
+    ports:
+      - "127.0.0.1:18080:80"
+    volumes:
+      - .:/var/www/html
+volumes:
+  yalda_db:

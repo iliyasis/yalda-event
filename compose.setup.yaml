@@ -1,0 +1,8 @@
+name: yalda-installer
+services:
+  setup:
+    build: .
+    network_mode: none
+    volumes:
+      - .:/var/www/html
+    entrypoint: ["php", "tools/setup.php"]
