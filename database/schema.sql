@@ -3,13 +3,16 @@ CREATE TABLE events (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(160) NOT NULL,description TEXT NULL,
  starts_at DATETIME NOT NULL,ends_at DATETIME NOT NULL,timezone VARCHAR(64) NOT NULL DEFAULT 'Asia/Tehran',
  status ENUM('draft','scheduled','active','paused','finished') NOT NULL DEFAULT 'draft',
- poster_url VARCHAR(1000) NULL,post_url VARCHAR(1000) NULL,
+ poster_url VARCHAR(1000) NULL,post_url VARCHAR(1000) NULL,bale_url VARCHAR(1000) NULL,
+ emoji_order CHAR(4) NOT NULL DEFAULT '0123',
  registration_open TINYINT(1) NOT NULL DEFAULT 1,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 CREATE TABLE participants (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,event_id BIGINT UNSIGNED NOT NULL,student_number VARCHAR(50) NOT NULL,
  full_name VARCHAR(160) NOT NULL,nickname VARCHAR(80) NOT NULL,recovery_hash VARCHAR(255) NOT NULL,
-  blocked TINYINT(1) NOT NULL DEFAULT 0,finished_at DATETIME NULL,last_activity_at DATETIME NULL,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ blocked TINYINT(1) NOT NULL DEFAULT 0,chosen TINYINT NOT NULL DEFAULT 0,
+ started_at DATETIME(6) NULL, score_at DATETIME(6) NULL, finished_at DATETIME(6) NULL,
+ dawn_seen TINYINT NOT NULL DEFAULT 0,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  UNIQUE KEY uq_student(event_id,student_number),UNIQUE KEY uq_nick(event_id,nickname),
  FOREIGN KEY(event_id) REFERENCES events(id)
 ) ENGINE=InnoDB;
@@ -21,6 +24,7 @@ CREATE TABLE admins (
 CREATE TABLE missions (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,event_id BIGINT UNSIGNED NOT NULL,title VARCHAR(160) NOT NULL,
  slug VARCHAR(100) NOT NULL,story TEXT NULL,sort_order INT NOT NULL,max_points INT NOT NULL DEFAULT 0,active TINYINT(1) NOT NULL DEFAULT 1,
+ artifact VARCHAR(64) NULL,hint_cost INT NOT NULL DEFAULT 20,
  UNIQUE KEY uq_mission_slug(event_id,slug),FOREIGN KEY(event_id) REFERENCES events(id)
 ) ENGINE=InnoDB;
 CREATE TABLE challenges (
@@ -49,7 +53,7 @@ CREATE TABLE challenge_variant_answers (
 CREATE TABLE mission_progress (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,participant_id BIGINT UNSIGNED NOT NULL,mission_id BIGINT UNSIGNED NOT NULL,
  status ENUM('locked','available','in_progress','completed') NOT NULL DEFAULT 'locked',score_earned INT NOT NULL DEFAULT 0,
- started_at DATETIME NULL,completed_at DATETIME NULL,variant_group_id BIGINT UNSIGNED NULL,
+ started_at DATETIME NULL,story_step INT NOT NULL DEFAULT 0,story_done TINYINT NOT NULL DEFAULT 0,completed_at DATETIME NULL,variant_group_id BIGINT UNSIGNED NULL,
  UNIQUE KEY uq_part_mission(participant_id,mission_id),FOREIGN KEY(participant_id) REFERENCES participants(id) ON DELETE CASCADE,
  FOREIGN KEY(mission_id) REFERENCES missions(id),FOREIGN KEY(variant_group_id) REFERENCES mission_variant_groups(id)
 ) ENGINE=InnoDB;
@@ -74,7 +78,7 @@ CREATE TABLE submissions (
 ) ENGINE=InnoDB;
 CREATE TABLE hint_usages (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,participant_id BIGINT UNSIGNED NOT NULL,mission_id BIGINT UNSIGNED NOT NULL,
- variant_id BIGINT UNSIGNED NOT NULL,used_at DATETIME NOT NULL,UNIQUE KEY uq_hint(participant_id,mission_id),
+ variant_id BIGINT UNSIGNED NOT NULL,cost INT NOT NULL,used_at DATETIME NOT NULL,UNIQUE KEY uq_hint(participant_id,mission_id),
  FOREIGN KEY(participant_id) REFERENCES participants(id) ON DELETE CASCADE,FOREIGN KEY(mission_id) REFERENCES missions(id),
  FOREIGN KEY(variant_id) REFERENCES challenge_variants(id)
 ) ENGINE=InnoDB;

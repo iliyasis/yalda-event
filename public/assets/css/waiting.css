@@ -1,0 +1,107 @@
+.eve{
+  min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative;
+  background:radial-gradient(ellipse at 50% 30%,#481e38 0%,transparent 42%),
+    radial-gradient(ellipse at 10% 110%,#382443,transparent 41%),
+    radial-gradient(ellipse at 89% 102%,#321e39,transparent 40%),#100f21;
+  isolation:isolate;text-align:center
+}
+.eve [hidden]{display:none!important}
+.eve:before{z-index:-1;opacity:.38}
+.sky,.halo,.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.sky{background:linear-gradient(180deg,#0b0b1c88,transparent 20%,transparent 80%,#150f2199)}
+.halo{margin:auto;bottom:auto;top:3%;width:min(90vw,1020px);aspect-ratio:1;border:1px solid #ffc77e19;border-radius:50%;box-shadow:0 0 0 34px #ffae7503,0 0 0 35px #ffc77e0d}
+.halo:before,.halo:after{content:"";position:absolute;inset:9%;border:1px dashed #ffc77e1f;border-radius:50%}
+.halo:after{inset:16%;border-style:solid;border-color:#ffc77e0c}
+.pendant{position:absolute;top:0;width:1px;background:linear-gradient(transparent,#f4c77e7a)}
+.pendant:after,.pendant:before{content:"✦";position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);color:#ffd590;font:26px Georgia;text-shadow:0 0 17px #e6a14e}
+.pendant:before{content:"◆";bottom:18px;font-size:9px}
+.snow i{position:absolute;top:-12px;border-radius:100%;background:#ffefd8;animation:drift linear infinite;box-shadow:0 0 6px #ffd792}
+@keyframes drift{to{transform:translate(45px,115vh)}}
+.mast,.signature{width:min(94%,1220px);margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.mast{padding:18px 12px 0;z-index:2}
+.wordmark{display:flex;align-items:center;gap:8px;color:#fff4d7;font:800 21px Vazirmatn,sans-serif}
+.wordmark span{color:#f6bf72}
+.eve button{min-height:0;background:none;box-shadow:none;padding:0;transition:opacity .2s;transform:none;border:0}
+.eve button:focus-visible{outline:2px solid #ffd689;outline-offset:3px}
+#motion{color:#ffe0ac;background:#ffca820b;border:1px solid #ffdca333;border-radius:50%;width:40px;height:40px;font:bold 16px system-ui}
+.vigil{flex:1;display:grid;place-items:center;position:relative;margin:auto;width:min(100%,1400px);padding:10px 0 16px}
+.center{width:min(600px,60vw);margin:auto}
+.timepiece{width:clamp(194px,31vh,324px);max-width:90%;display:block;margin:auto;filter:drop-shadow(0 13px 15px #07051799) drop-shadow(0 0 30px #fc9d5721)}
+.tremble{transform-origin:150px 150px;animation:stuck 1.35s ease-in-out infinite}
+@keyframes stuck{0%,30%,100%{transform:rotate(-8deg)}8%{transform:rotate(-4deg)}16%{transform:rotate(-9deg)}23%{transform:rotate(-7deg)}}
+.center h1{font-size:clamp(1.5rem,3.8vw,2.55rem);line-height:1.55;letter-spacing:-.04em;margin:10px 0 18px;font-weight:900;color:#fff1d2}
+#countdown{display:flex;justify-content:center;gap:clamp(14px,2.4vw,32px);max-width:100%;margin:auto}
+.unit{position:relative;flex:1 1 0;max-width:108px;min-width:0}
+.unit b{display:grid;place-items:center;font-size:clamp(32px,5.6vw,62px);height:clamp(76px,11vh,113px);line-height:1;
+  border:1px solid #efb87765;border-radius:18px;background:linear-gradient(160deg,#493044,#22192e 74%);
+  box-shadow:inset 0 2px 0 #fff2ce0f,0 9px 24px #0704154a;color:#ffe1a3;font-variant-numeric:tabular-nums;padding-top:.12em}
+.unit:last-child b{background:linear-gradient(150deg,#962e47,#57182f);border-color:#ff8f7d99;color:#fff4d9}
+.unit span{display:block;color:#e3c9c4;font-size:1rem;margin-top:8px}
+.unit+.unit:before{content:"";position:absolute;width:4px;height:4px;background:#d3a474;box-shadow:0 14px #d3a474;border-radius:50%;left:calc(clamp(7px,1.2vw,16px) * -1 - 2px);top:calc(clamp(38px,5.5vh,56.5px) - 9px)}
+.schedule{font-size:.92rem;color:#c3b4c9;margin:10px auto 0}
+#connection{color:var(--gold-soft);font-size:.86rem}
+.teaser{margin:clamp(14px,3vh,28px) auto 0}
+.rule{display:flex;align-items:center;justify-content:center;gap:14px;color:#efbb78;margin-bottom:8px}
+.rule:before,.rule:after{content:"";height:1px;width:26%;background:linear-gradient(90deg,transparent,#ebbe7777)}
+.rule:before{transform:rotate(180deg)}
+.excerpts{display:grid;place-items:center;min-height:4.2em;font-size:clamp(1rem,1.65vw,1.2rem);line-height:2.1}
+.excerpts p{margin:0;max-width:530px;text-wrap:pretty;animation:appear .6s ease both;color:#f5e7ee}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}}
+.paging{display:flex;justify-content:center;margin-top:4px}
+.paging button{width:26px;height:30px}
+.paging button:after{content:"";width:6px;height:6px;background:#b498a888;border-radius:8px;transition:width .25s}
+.paging button[aria-pressed=true]:after{background:#ffcc81;width:19px}
+.signature{font-size:.87rem;justify-content:center;color:#c7b3c4;gap:12px;padding:12px 0 20px}
+.signature:before,.signature:after{content:"◆";font-size:7px;color:#d09a69}
+.mementos{position:absolute;inset:0;pointer-events:none}
+.relic{position:absolute;pointer-events:auto;display:block;width:clamp(66px,8.5vw,124px);aspect-ratio:1;animation:bob 6s ease-in-out infinite;animation-delay:var(--delay,0s)}
+.relic svg{display:block;width:100%;height:100%;transform:rotate(var(--tilt,0deg));transition:transform .35s;filter:drop-shadow(0 12px 16px #050413a8)}
+.letter{left:14%;top:12%;--tilt:-15deg}
+.film{right:14%;top:12%;--tilt:14deg;--delay:-3s}
+.fruit{left:6%;top:42%;--tilt:-12deg;--delay:-1s}
+.book{right:6%;top:42%;--tilt:-12deg;--delay:-5s}
+.melon{left:14%;top:74%;--tilt:18deg;--delay:-2s}
+.candle{right:14%;top:73%;--delay:-4s;filter:drop-shadow(0 -14px 18px #ffa95744)}
+@keyframes bob{50%{translate:0 -10px}}
+.relic span{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);width:170px;padding:8px 12px;font:500 .84rem/1.8 Vazirmatn,sans-serif;color:#fee9bc;border:1px solid #efbf7b55;background:#271c30;border-radius:13px}
+.relic:is(:hover,:focus-visible,[aria-expanded=true]){z-index:2}
+.relic:is(:hover,:focus-visible,[aria-expanded=true]) svg{transform:scale(1.09)}
+.relic:is(:focus-visible,[aria-expanded=true]) span{display:block}
+@media(hover:hover){.relic:hover span{display:block}}
+.eve.still *{animation-play-state:paused!important}
+.eve.still #launch,.eve.still #launch div{animation:none}
+.eve.still .excerpts p{animation:none}
+#launch{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#100b1b;color:#ffda90;font-size:clamp(1.4rem,4vw,3rem);font-weight:900;animation:appear .45s both}
+#launch div{animation:appear .65s .2s both}
+@media(max-width:900px){
+  .letter,.melon{left:8%}.film,.candle{right:8%}
+  .fruit{left:3%}.book{right:3%}
+  .center{width:66vw}
+  .relic:nth-child(-n+3) span{left:0;transform:none}
+  .relic:nth-child(n+4) span{right:0;left:auto;transform:none}
+  .relic.film span{left:auto;right:0}.relic.fruit span{right:auto;left:0}
+}
+@media(max-width:680px){
+  .mast{padding:12px 10px 0}.wordmark{font-size:18px}.wordmark img{width:28px;height:28px}
+  .center{width:92vw;--dial:clamp(148px,25svh,48vw)}.timepiece{width:var(--dial)}
+  .vigil{padding-top:0;align-items:start;display:block;flex:0 0 auto}
+  .pendant:nth-of-type(odd){display:none}.pendant:nth-of-type(2){left:18%!important}.pendant:nth-of-type(3){left:82%!important}
+  .relic{width:clamp(42px,13vw,68px)}
+  .letter,.film{top:10px}.letter{left:5%}.film{right:5%}
+  .fruit,.book{top:calc(clamp(148px,25svh,48vw) - clamp(42px,13vw,68px))}.fruit{left:6%}.book{right:6%}
+  .melon,.candle{top:auto;bottom:-5px}.melon{left:6%}.candle{right:6%}
+  .melon span,.candle span,.fruit span,.book span{top:auto;bottom:100%}
+  .center h1{font-size:clamp(1.23rem,5.65vw,1.8rem);margin:8px 0 15px}
+  .unit b{height:clamp(62px,17vw,80px);font-size:clamp(27px,9vw,42px);border-radius:13px}
+  .unit+.unit:before{top:calc(clamp(31px,8.5vw,40px) - 9px)}
+  .unit span,.schedule,.signature{font-size:.8rem}
+  .excerpts{min-height:6.3em;padding:0 6px}
+  .teaser{margin-top:12px}.paging{margin-top:18px}.paging button{width:min(7vw,26px)}
+  .signature{padding:14px 0 18px}
+}
+@media(max-height:650px) and (min-width:681px){
+  .mast{padding-top:6px}.vigil{padding:0}.timepiece{width:155px}
+  .center h1{font-size:1.6rem;margin:4px 0 10px}.unit b{font-size:40px}
+  .teaser{margin-top:6px}.signature{padding:8px 0}.relic{max-width:80px}
+}
+@media(prefers-reduced-motion:reduce){.eve *{transition:none!important}#launch,#launch div{animation:none}}

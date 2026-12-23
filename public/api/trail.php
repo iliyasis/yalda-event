@@ -9,9 +9,18 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     if(!isset($p['gate'])||!hash_equals($p['gate'],answer_digest((string)($data['code']??''),'case_insensitive')))
         json_error('کلید اشتباه است. سرنخ انجمن را دوباره بررسی کن.',422);
     db()->prepare('INSERT IGNORE INTO trail_unlocks(participant_id,variant_id) VALUES(?,?)')->execute([$pid,$vid]);
-    json_out(['ok'=>true]);
+    $result=['ok'=>true];
+    if(!empty($data['with_mission'])){
+        $mid=one('SELECT c.mission_id FROM challenges c JOIN challenge_variants v ON v.challenge_id=c.id WHERE v.id=?',[$vid])['mission_id'];
+        $result['mission']=mission_payload($pid,(int)$mid);
+    }
+    json_out($result);
 }
 header('Cache-Control: private, no-store');
+if($p['kind']==='frames'){
+    header('X-Frame-Order: '.implode('-',str_split($p['order'])));
+    json_out(['ok'=>true,'message'=>'پاسخ بایگانی رسید. ترتیب قاب‌ها در متن پاسخ نیست.']);
+}
 if($p['kind']==='radio'){
     $pcm='';
     foreach(array_reverse($p['order']) as $n)$pcm.=file_get_contents(ROOT.'/resources/radio/'.(int)$n.'.pcm');
