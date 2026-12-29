@@ -57,7 +57,8 @@ $clock=one('SELECT TIMESTAMPDIFF(SECOND,started_at,COALESCE(finished_at,LEAST(UT
 <div id="game-root" class="loading">در حال بارگذاری…</div></section></div>
 <?php endif?></main>
 <?php if($m&&!$pending):?>
+<button type="button" id="extra-solution" hidden aria-hidden="true" tabindex="-1" style="display:none!important">نمایش پاسخ معما</button>
 <script type="application/json" id="initial-mission"><?=json_encode($initial,JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)?></script>
 <script src="/assets/js/puzzles.js?v=4" defer></script><script src="/assets/js/trail.js?v=4" defer></script>
-<?php endif?><script src="/assets/js/game.js?v=4" defer></script>
+<?php endif?><script src="/assets/js/game.js?v=5" defer></script>
 </body></html>

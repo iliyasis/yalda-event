@@ -8,10 +8,10 @@ from bs4 import BeautifulSoup
 
 url='http://127.0.0.1:18084'
 database=os.getenv('MINA_TEST_DB','yalda')
-assert database in ('yalda','mina_ui_check')
+assert database in ('yalda','mina_ui_check','mina_archive_check')
 def db(sql):
     return subprocess.check_output(['docker','exec','yalda-v2-db-1','sh','-c',
-        'MYSQL_PWD="$MYSQL_PASSWORD" mysql -N -u"$MYSQL_USER" '+database+' -e "$1"','test',sql],encoding='utf8').strip()
+        'MYSQL_PWD="$MYSQL_PASSWORD" mysql --default-character-set=utf8mb4 -N -u"$MYSQL_USER" '+database+' -e "$1"','test',sql],encoding='utf8').strip()
 
 def html(r):
     r.raise_for_status()
@@ -28,7 +28,7 @@ def auth(student,code):
         s.headers['X-CSRF-Token']=html(s.get(url+'/login.php')).select_one('meta[name=csrf]')['content']
     token()
     s.headers['X-CSRF-Token']=api(s,'login',student_number=student,recovery_code=code)['csrf']
-    for data in [{'group':'m'},{'start':'1'}]:
+    for data in [{'group':'m' if int(student)%2==0 else 'f'},{'start':'1'}]:
         r=s.post(url+'/login.php',data=data)
         r.raise_for_status()
     assert 'scene-next' in r.text
@@ -120,6 +120,13 @@ try:
     with cf.ThreadPoolExecutor(40) as pool:
         start=time.monotonic()
         sessions=list(pool.map(lambda x:auth(*x),accounts))
+        names=json.loads(subprocess.check_output(['docker','exec','mina-test','php','-r',
+            '$root=is_dir("/srv/contest/yalda-private")?"/srv/contest/yalda-private":getcwd();echo json_encode(require $root."/includes/names.php");']))
+        players=db('SELECT student_number,nickname FROM participants').splitlines()
+        assert len(players)==40
+        for row in players:
+            student,nickname=row.split('\t')
+            assert nickname in names['m' if int(student)%2==0 else 'f']
         print('40 logins + names + starts:',round(time.monotonic()-start,2),'sec')
         s=sessions[0]
         t=db("SELECT started_at FROM participants WHERE student_number='"+accounts[0][0]+"'")
@@ -133,6 +140,9 @@ try:
         for m in stories:
             start=time.monotonic()
             first=list(pool.map(lambda s:task(s,m),sessions))
+            if m==1:
+                assert sessions[0].get(url+'/api/extra.php').status_code==405
+                assert api(sessions[0],'extra',check=True)=={'ok':True}
             review=html(sessions[0].get(url+'/story.php?chapter=8'))
             assert len(review.select('.chapters a'))==m
             assert [p.text for p in review.select('.chapter-text p')]==stories[m]

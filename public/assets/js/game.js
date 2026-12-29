@@ -62,6 +62,9 @@
   }
   const root=$('#game-root');
   if(!root)return;
+  $('#extra-solution')?.addEventListener('click',()=>{
+    fetch('/api/extra.php',{method:'POST',headers,keepalive:true}).catch(()=>{});
+  });
   async function load(data){
     if(!data)data=await api('/api/get-mission.php?id='+mid);
     const c=data.challenges[0],p=c.payload,cid=Number(c.id);
