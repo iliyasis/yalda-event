@@ -25,15 +25,27 @@ try {
         $start=$parse($_POST['starts_at']??'');$end=$parse($_POST['ends_at']??'');
         if($start>=$end)throw new DomainException('پایان باید بعد از شروع باشد.');
         $links=[];
-        foreach(['poster_url','post_url'] as $field){
+        foreach(['poster_url','post_url','bale_url'] as $field){
             $link=trim($_POST[$field]??'');
             if($link!=='' && (strlen($link)>1000 || !filter_var($link,FILTER_VALIDATE_URL) || parse_url($link,PHP_URL_SCHEME)!=='https'))
                 throw new DomainException('نشانی سرنخ باید یک لینک معتبر HTTPS باشد.');
             $links[]=$link?:null;
         }
-        $db->prepare('UPDATE events SET title=?,status=?,starts_at=?,ends_at=?,registration_open=?,poster_url=?,post_url=? WHERE id=?')
-            ->execute([$title,$status,$start,$end,(int)isset($_POST['registration_open']),...$links,$eid]);
+        $order=$_POST['order']??'';
+        if(count_chars($order,3)!=='0123'||strlen($order)!==4)throw new DomainException('ترتیب چهار نشانه را بررسی کنید.');
+        if($order!==$event['emoji_order']&&one('SELECT id FROM participants WHERE event_id=? AND started_at IS NOT NULL LIMIT 1',[$eid]))throw new DomainException('پس از ورود بازیکن تغییر ترتیب ممکن نیست.');
+        write_db('UPDATE events SET title=?,status=?,starts_at=?,ends_at=?,poster_url=?,post_url=?,bale_url=?,emoji_order=? WHERE id=?',[$title,$status,$start,$end,...$links,$order,$eid]);
         $note="$status $start → $end UTC";
+    }elseif($action==='create'){
+        $dest='people';
+        $student=normalize_answer($_POST['student']??'','case_insensitive');
+        if(!preg_match('/^\d{5,20}$/D',$student))throw new DomainException('شمارهٔ دانشجویی باید ۵ تا ۲۰ رقم باشد.');
+        $code=bin2hex(random_bytes(8));
+        write_db("INSERT INTO participants(event_id,student_number,full_name,nickname,recovery_hash) VALUES(?,?,'',?,?)",[$eid,$student,'#'.bin2hex(random_bytes(6)),password_hash($code,PASSWORD_DEFAULT)]);
+        $pid=$db->lastInsertId();
+        write_db("INSERT INTO mission_progress(participant_id,mission_id,status) SELECT ?,id,IF(sort_order=1,'available','locked') FROM missions WHERE event_id=? AND active=1",[$pid,$eid]);
+        $note="player=$pid";
+        $message="شمارهٔ دانشجویی: $student · رمز یک‌بارنمایش: $code";
     }elseif($action==='extend'){
         $db->prepare('UPDATE events SET ends_at=DATE_ADD(GREATEST(ends_at,UTC_TIMESTAMP()),INTERVAL 15 MINUTE) WHERE id=?')->execute([$eid]);
         $message='۱۵ دقیقه به مهلت مسابقه اضافه شد.';

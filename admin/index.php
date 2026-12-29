@@ -32,7 +32,7 @@ $page=max(1,min(100000,(int)($_GET['page']??1)));$offset=($page-1)*30;
 <nav class="nav"><a class="brand" dir="ltr" href="/">🍉 YALDA.exe</a><div class="bar"><span class="muted"><?=h($admin['username'])?> · <?=h($admin['role'])?></span>
 <form method="post"><?=$csrf?><button name="action" value="logout" class="btn ghost">خروج</button></form></div></nav>
 <header class="bar split"><div><small class="muted">شب یلدای انجمن · زمان تهران</small><h1>اتاق فرمان مسابقه</h1></div>
-<span class="eyebrow"><?=h($statuses[$event['status']??'draft'])?> · پایان <bdi dir="ltr"><?=fa_digits($local($event['ends_at']??null,'Y/m/d H:i'))?></bdi></span></header>
+<span class="eyebrow"><?=h(['waiting'=>'شمارش معکوس','active'=>'فعال','finished'=>'پایان‌یافته','paused'=>'متوقف','draft'=>'پیش‌نویس'][event_phase($event)])?> · پایان <bdi dir="ltr"><?=fa_digits($local($event['ends_at']??null,'Y/m/d H:i'))?></bdi></span></header>
 <section class="stats"><?php foreach(['بازیکن'=>$stats['players'],'خط پایان'=>$stats['finished'],'تلاش'=>$attempts['total'],'پاسخ درست'=>$attempts['correct']] as $title=>$num):?>
 <article><small><?=$title?></small><strong><?=fa_digits((int)$num)?></strong></article><?php endforeach?></section>
 <nav class="panel-tabs"><?php foreach($tabs as $id=>$name):?><a href="?tab=<?=$id?>" class="<?=$tab===$id?'selected':''?>"><?=$name?></a><?php endforeach?></nav>
@@ -45,10 +45,13 @@ $page=max(1,min(100000,(int)($_GET['page']??1)));$offset=($page-1)*30;
 <label>وضعیت<select name="status"><?php foreach($statuses as $v=>$label):?><option value="<?=$v?>" <?=$event['status']===$v?'selected':''?>><?=$label?></option><?php endforeach?></select></label>
 <?php foreach(['starts_at'=>'شروع','ends_at'=>'پایان'] as $col=>$name):?><label><?=$name?> · تهران<input dir="ltr" type="datetime-local" name="<?=$col?>" required value="<?=$local($event[$col],'Y-m-d\TH:i')?>"></label><?php endforeach?>
 <?php foreach(['poster_url'=>'پوستر رسمی مسابقه','post_url'=>'پست تلگرام انجمن'] as $col=>$name):?><label><?=$name?> · اختیاری<input dir="ltr" type="url" name="<?=$col?>" maxlength="1000" placeholder="https://" value="<?=h($event[$col]??'')?>"></label><?php endforeach?>
-<label><input type="checkbox" name="registration_open" <?=$event['registration_open']?'checked':''?>> ثبت‌نام باز باشد</label>
+<label>پست بله<input dir="ltr" type="url" name="bale_url" value="<?=h($event['bale_url']??'')?>"></label>
+<label>ترتیب پیام‌ها از قدیم به جدید · <bdi dir="ltr">0 ❄️ / 1 🧣 / 2 🕯️ / 3 📖</bdi><input dir="ltr" name="order" pattern="[0123]{4}" required value="<?=h($event['emoji_order'])?>"></label>
 <button name="action" value="event">ذخیرهٔ تغییرات</button></fieldset></form>
-<p class="muted">برای اجرای مسابقه در بازهٔ تعیین‌شده، وضعیت «فعال» را انتخاب کن. توقف، زمان پایان را تغییر نمی‌دهد.</p>
+<p class="muted">تاریخ میلادی و ساعت تهران را وارد کن و «زمان‌بندی‌شده» را انتخاب کن. تا شروع، شمارش معکوس نمایش داده می‌شود و در ساعت مقرر مسابقه خودکار باز می‌شود. «فعال» هم بازهٔ زمانی را رعایت می‌کند. در پیش‌نویس تاریخ عمومی نیست. توقف زمان پایان را تغییر نمی‌دهد.</p>
+<a class="btn secondary" href="/" target="_blank" rel="noopener">دیدن صفحهٔ عمومی ↗</a>
 <?php elseif($tab==='people'):?>
+<?php if($canEdit):?><form class="bar" method="post"><?=$csrf?><input name="student" dir="ltr" required placeholder="شماره دانشجویی"><button name="action" value="create">ساخت حساب و رمز</button></form><?php endif?>
 <div class="bar split"><h2>بازیکنان · <?=fa_digits((int)$stats['blocked'])?> مسدود</h2><a href="/admin/export.php" class="btn secondary">خروجی CSV</a></div>
 <form class="bar"><input type="hidden" name="tab" value="people"><input name="q" value="<?=h($q)?>" placeholder="نام، مستعار یا شمارهٔ دانشجویی"><button>جست‌وجو</button></form>
 <?php $list=$rows("SELECT p.*,COALESCE(SUM(cp.score_awarded),0) score,COUNT(cp.completed_at) solved,

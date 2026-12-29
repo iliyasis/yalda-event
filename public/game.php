@@ -1,63 +1,64 @@
 <?php
 require dirname(__DIR__).'/includes/bootstrap.php';
-$pid=participant_id();
-$q=db()->prepare("SELECT m.id,m.title,m.story,m.slug,m.sort_order,mp.status FROM mission_progress mp JOIN missions m ON m.id=mp.mission_id WHERE mp.participant_id=? AND mp.status IN ('available','in_progress') ORDER BY m.sort_order LIMIT 1");
-$q->execute([$pid]);$mission=$q->fetch();
-$q=db()->prepare("SELECT m.sort_order,m.title,mp.status FROM mission_progress mp JOIN missions m ON m.id=mp.mission_id WHERE mp.participant_id=? ORDER BY m.sort_order");
+if(!isset($_SESSION['participant_id'])){header('Location: /login.php');exit;}
+$pid=participant_id();$p=current_player($pid);
+if(!$p['started_at']){header('Location: /login.php');exit;}
+$event=current_event();
+if(!$p['finished_at']&&event_phase($event)!=='active'){header('Location: /');exit;}
+$progress=participant_snapshot($pid);
+$q=db()->prepare('SELECT mp.mission_id id,mp.story_done,mp.story_step,mp.status,m.title,m.sort_order,m.story FROM mission_progress mp JOIN missions m ON m.id=mp.mission_id WHERE mp.participant_id=? ORDER BY m.sort_order');
 $q->execute([$pid]);$track=$q->fetchAll();
-$player=participant_snapshot($pid);$csrf=csrf_token();
-$scenes=require dirname(__DIR__).'/includes/story-scenes.php';
-$scene=$mission?($scenes[(int)$mission['sort_order']]??null):null;
-$stage=(int)($mission['sort_order']??0);
-$organizer=$mission && str_starts_with($mission['slug'],'night-');
-if($organizer){
-    $scene=[
-        'label'=>$stage===1?'پیش‌درآمد · انجمن، ساعت ۲۳:۵۹':'روایت شب · پردهٔ '.fa_digits($stage),
-        'title'=>$mission['title'],
-        'symbol'=>['','🍎','📜','🖨️','📔','📷','🪨','🌅'][$stage],
-        'captions'=>preg_split('/(?<=\.)\s+/u',$mission['story'])
-    ];
-    if($stage===1)array_unshift($scene['captions'],'شب یلدا، درست یک دقیقه مانده به نیمه‌شب، از رایانه‌ای خاموش پیامی رسید: «اگر این را می‌خوانی، هنوز فردا نشده.»');
+$m=null;
+foreach($track as $row)if(in_array($row['status'],['available','in_progress'],true)){$m=$row;break;}
+$stage=(int)($m['sort_order']??0);
+$pending=$m&&!$m['story_done'];
+$dawn=$p['finished_at']&&$p['dawn_seen'];
+$icons=['🌅','🖨️','📔','📜','🍎','📷','🪨','🌅'];
+$bag=$m&&!$pending?bag($pid):[];
+$initial=null;
+if($m&&!$pending&&event_phase($event)==='active'){
+    try{$initial=mission_payload($pid,(int)$m['id']);}
+    catch(Throwable $ex){error_log($ex->getMessage());}
 }
-$storyKey=$mission?'yalda-story-v1-'.$pid.'-'.(int)$mission['sort_order']:'';
+$clock=one('SELECT TIMESTAMPDIFF(SECOND,started_at,COALESCE(finished_at,LEAST(UTC_TIMESTAMP(),?))) elapsed,TIMESTAMPDIFF(SECOND,UTC_TIMESTAMP(),?) remaining FROM participants WHERE id=?',[$event['ends_at'],$event['ends_at'],$pid]);
 ?>
-<!doctype html>
-<html lang="fa" dir="rtl" data-stage="<?=$stage?>">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100d1c">
-<meta name="csrf" content="<?=h($csrf)?>"><title><?= $mission?h($mission['title']).' · بازی':'پایان بازی' ?> | YALDA.exe</title><link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg"><link rel="stylesheet" href="/assets/css/style.css?v=night-2"><link rel="stylesheet" href="/assets/css/night.css?v=diary-1">
-<?php if($scene):?><script>try{if(localStorage.getItem(<?=json_encode($storyKey,JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_HEX_AMP)?>)!=='complete')document.documentElement.classList.add('story-pending')}catch(e){document.documentElement.classList.add('story-pending')}</script><?php endif?>
-</head>
-<body><main class="wrap">
-  <nav class="nav"><a class="brand" href="/"><span class="brand-mark">🍉</span><span>YALDA<span style="color:#fff8ee">.exe</span></span></a><div class="nav-links"><span class="nav-link">بازیکن: <bdi dir="ltr"><?=h($player['nickname']??'')?></bdi></span><button class="btn ghost" id="logout">خروج از بازی</button></div></nav>
- <?php if(!$mission):?>
-  <section class="card finish-panel"><div class="eyebrow">۰۰:۰۰ · اولین دقیقهٔ فردا</div><h1>ساعت راه افتاد!</h1><p class="hero-lead">هر ۹ ساعت با هم تیک زدند. از چاپگر، آخرین برگ فال بیرون آمد: «شب هرقدر بلند، آخرش صبح است.»</p><p>آفرین <bdi dir="ltr"><?=h($player['nickname']??'قهرمان')?></bdi>، تو فردا را به دانشگاه برگرداندی.</p><p class="muted">امتیاز نهایی: <bdi dir="ltr"><?=fa_digits((int)($player['score']??0))?></bdi> از ۱۰۰۰</p><a class="btn" href="/leaderboard.php">دیدن جدول قهرمان‌ها</a></section>
- <?php else:?>
-  <?php if($scene):?><section class="cinematic" id="cinematic" data-story-key="<?=h($storyKey)?>" aria-label="روایت داستان">
-   <div class="scene-art" aria-hidden="true"><div class="scene-orbit"></div><div class="scene-symbol"><?php if($stage===1):?><img src="/assets/images/pomegranate.svg" alt=""><?php else:?><?=h($scene['symbol'])?><?php endif?></div><span class="scene-star star-one">✦</span><span class="scene-star star-two">✦</span><span class="scene-star star-three">·</span></div>
-   <div class="scene-copy"><span class="eyebrow"><?=h($scene['label'])?></span><h1><?=h($scene['title'])?></h1><p class="scene-subtitle" id="scene-caption" aria-live="polite"></p>
-    <div class="scene-progress" id="scene-progress" aria-label="پیشرفت روایت"></div>
-    <div class="scene-actions"><button type="button" id="scene-next">ادامهٔ روایت <span aria-hidden="true">←</span></button></div>
-   </div>
-   <script type="application/json" id="scene-captions"><?=json_encode($scene['captions'],JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT)?></script>
-  </section><?php endif?>
-  <div class="game-play">
-  <header class="game-top"><div><span class="eyebrow"><span class="live-dot"></span> مأموریت در حال اجرا</span></div><div class="status-chip">⭐ <bdi dir="ltr" id="score"><?=fa_digits((int)($player['score']??0))?></bdi> امتیاز <span aria-hidden="true">·</span> 🧩 <?=fa_digits((int)($player['solved']??0))?> معما</div></header>
-  <div class="game-shell">
-   <aside class="game-sidebar"><h2 class="sidebar-title">نقشهٔ مأموریت‌ها</h2><div class="mission-track">
-    <?php foreach($track as $i=>$item):$state=$item['status']==='completed'?'complete':($item['status']==='available'||$item['status']==='in_progress'?'active':'locked');?>
-      <div class="track-item <?=$state?>"><span class="track-number"><?=$item['status']==='completed'?'✓':fa_digits($i+1)?></span><span class="track-label"><?=h($item['title'])?></span></div>
-    <?php endforeach?>
-   </div><p class="question-foot">🍉 هر مرحله یک راهنمایی دارد.</p></aside>
-   <section class="game-main">
-      <header class="mission-banner"><span class="mission-kicker">مأموریت <?=fa_digits($stage)?> از ۷</span><h1><?=h($mission['title'])?></h1><?php if($organizer):?><details><summary>مرور داستان</summary><p><?=h($mission['story'])?></p></details><?php else:?><p><?=h($mission['story']??'')?></p><?php endif?></header>
-    <div id="game-root" data-mission-id="<?= (int)$mission['id'] ?>" class="loading">در حال بارگذاری سرنخ‌ها…</div>
-   </section>
-  </div>
-  </div>
-  <?php endif?>
-</main>
- <script src="/assets/js/desk.js?v=1" defer></script>
- <script src="/assets/js/night.js?v=diary-1" defer></script>
- <script src="/assets/js/trail.js?v=diary-1" defer></script>
- <script src="/assets/js/game.js?v=diary-1" defer></script>
+<!doctype html><html lang="fa" dir="rtl" data-stage="<?=$stage?>" class="<?=$pending?'story-pending':''?>"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content="<?=h(csrf_token())?>">
+<title><?=h($m['title']??'طلوع')?> · YALDA.exe</title><link rel="icon" href="/assets/images/favicon.svg">
+<link rel="stylesheet" href="/assets/css/style.css?v=local"><link rel="stylesheet" href="/assets/css/night.css?v=mina">
+<link rel="stylesheet" href="/assets/css/mina.css?v=4"></head>
+<body><main class="wrap" data-mid="<?=(int)($m['id']??0)?>">
+<nav class="nav"><a href="/" class="brand" dir="ltr">🍉 YALDA.exe</a><div class="nav-links"><span><?=h($p['nickname'])?></span><a target="_blank" rel="noopener" href="/leaderboard.php">رتبه‌ها</a><button id="leave" class="btn ghost">خروج موقت</button></div></nav>
+<div class="chronos" data-elapsed="<?=$clock['elapsed']?>" data-remaining="<?=$clock['remaining']?>" data-stop="<?=(int)(bool)$p['finished_at']?>">
+<span>زمان من <bdi dir="ltr" id="elapsed"></bdi></span><span>فرصت مسابقه <bdi dir="ltr" id="remaining"></bdi></span><span>⭐ <bdi id="score"><?=fa_digits($progress['score'])?></bdi> امتیاز</span>
+</div>
+<?php if(!$m):?>
+<section class="card sunrise <?=$dawn?'light':''?>"><div class="sun"></div>
+<?php if(!$dawn):?><div class="eyebrow" id="midnight">۲۳:۵۹:۵۹</div><h1>ساعت راه افتاد!</h1>
+<p id="ending">اول صدای تیک ثانیه‌شمار آمد. بعد، یکی‌یکی، ساعت‌های سالن از نیمه‌شب گذشتند.</p>
+<button id="dawn">تا سپیده‌دم کنار پنجره بمان ←</button>
+<?php endif?><article <?=$dawn?'':'hidden'?> id="letter"><h2>شب یلدا را نجات دادی، <?=h($p['nickname'])?>!</h2>
+<p>با اولین نور صبح، چند سطر کم‌رنگ پشت نامه پیدا شد:</p>
+<blockquote>«آن شب، همین‌جا ایستاده بودم که آفتاب روی دیوار افتاد. با خودم گفتم اگر روزی این اتفاق دوباره افتاد، نگذارم بچه‌های بعد از ما تنها بمانند. حالا نوبت توست. نامه را پشت ساعت بگذار. شاید یک شب یلدای دیگر کسی به آن احتیاج پیدا کند.»<br>— مینا</blockquote>
+<a class="btn" href="/leaderboard.php">دیدن جدول قهرمان‌ها</a> <a class="btn ghost" href="/story.php">مرور داستان</a></article></section>
+<?php elseif($pending):$lines=captions($m['story']);$i=(int)$m['story_step'];?>
+<section class="cinematic" id="cinematic"><div class="scene-art"><div class="scene-orbit"></div><div class="scene-symbol"><?=$icons[$stage]?></div></div>
+<div class="scene-copy"><span class="eyebrow">نامه‌های مینا · <?=fa_digits($stage)?> از ۷</span><h1><?=h($m['title'])?></h1>
+<p class="scene-subtitle" aria-live="polite" aria-atomic="true"><?=h($lines[$i])?></p><div class="scene-progress" data-step="<?=$i?>"><?php foreach($lines as $j=>$_):?><span class="scene-progress-dot <?=$i===$j?'current':($j<$i?'passed':'')?>"></span><?php endforeach?><span class="scene-count"><?=fa_digits($i+1)?> از <?=fa_digits(count($lines))?></span></div>
+<div class="scene-actions"><button id="scene-next"><?=$i+1===count($lines)?'ورود به مأموریت':'ادامهٔ روایت'?> ←</button><button class="btn ghost" id="scene-break">خروج موقت</button><span role="alert"></span></div></div></section>
+<?php else:?>
+<div class="game-shell"><aside class="game-sidebar"><h2 class="sidebar-title">نقشهٔ شب</h2><div class="mission-track">
+<?php foreach($track as $n=>$r):?><div class="track-item <?=$r['status']==='completed'?'complete':($n+1===$stage?'active':'locked')?>"><span class="track-number"><?=$r['status']==='completed'?'✓':fa_digits($n+1)?></span><span class="track-label"><?=h($r['title'])?></span></div><?php endforeach?>
+</div><details class="bag" <?=$stage===6?'open':''?>><summary>کیف سرنخ‌ها · <?=fa_digits(count($bag))?></summary>
+<?php if(!$bag):?>با پایان هر مرحله یک یادگار می‌گیری.<?php endif?>
+<?php foreach($bag as $item):?><div><b><?=h($item['symbol'])?></b> <?=h($item['artifact'])?></div><?php endforeach?></details>
+<a class="story-link" href="/story.php" target="_blank" rel="noopener">📖 مرور داستان ↗</a></aside>
+<section class="game-main"><header class="mission-banner"><span class="mission-kicker">مأموریت <?=fa_digits($stage)?> از ۷</span><h1><?=$icons[$stage]?> <?=h($m['title'])?></h1></header>
+<div id="game-root" class="loading">در حال بارگذاری…</div></section></div>
+<?php endif?></main>
+<?php if($m&&!$pending):?>
+<button type="button" id="extra-solution" hidden aria-hidden="true" tabindex="-1" style="display:none!important">نمایش پاسخ معما</button>
+<script type="application/json" id="initial-mission"><?=json_encode($initial,JSON_HEX_TAG|JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)?></script>
+<script src="/assets/js/puzzles.js?v=4" defer></script><script src="/assets/js/trail.js?v=4" defer></script>
+<?php endif?><script src="/assets/js/game.js?v=5" defer></script>
 </body></html>

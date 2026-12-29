@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+@font-face{font-family:Vazirmatn;font-weight:100 900;font-display:swap;src:url(../fonts/vazirmatn-arabic-wght-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Vazirmatn;font-weight:100 900;font-display:swap;src:url(../fonts/vazirmatn-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F,U+20AC,U+2122}
+@font-face{font-family:Vazirmatn;font-weight:100 900;font-display:swap;src:url(../fonts/vazirmatn-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
 :root{
  --night:#100d1c;--night-2:#191426;--panel:#211b31;--panel-2:#2b2034;
  --red:#c3424f;--red-bright:#ef6870;--gold:#f3c66e;--gold-soft:#ffe8b1;
@@ -108,7 +110,7 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .challenge-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .challenge-head h2{margin:0;font-size:1.25rem}
 .points{white-space:nowrap;padding:6px 11px;border:1px solid #f3c66e32;border-radius:999px;color:var(--gold);font-size:.85rem;font-weight:700}
-.question-intro{margin:22px 0 12px;color:#f9f0e5;font-size:1.08rem;line-height:2}
+.question-intro{margin:22px 0 12px;color:#f9f0e5;font-size:1.08rem;line-height:2;white-space:pre-line;unicode-bidi:plaintext}
 .question-data{margin:0;padding:18px 20px;border:1px solid #ffffff13;border-radius:16px;background:#0d0b15;color:#f7d88e;text-align:center;font-family:ui-monospace,Consolas,monospace;font-size:clamp(1rem,2.3vw,1.3rem);line-height:1.9;unicode-bidi:isolate;direction:ltr;overflow-wrap:anywhere;white-space:pre-wrap}
 .question-data-rtl{direction:rtl!important;text-align:right;font-family:'Vazirmatn',Tahoma,sans-serif;unicode-bidi:plaintext}
 .answer-label{display:block;margin:20px 0 7px;font-size:.94rem;font-weight:700}
